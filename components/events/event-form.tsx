@@ -1,13 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect } from 'react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { format } from "date-fns";
+import { formatEventInput, isValidTimeZone, wallTimeToUtc } from "@/lib/timezone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -25,31 +24,21 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { CalendarIcon, Loader2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { Loader2 } from "lucide-react";
 
 const eventSchema = z.object({
   title: z.string().min(1, "Title is required"),
   description: z.string().optional(),
   location: z.string().optional(),
-  startDate: z.date({
-    required_error: "Start date is required",
-  }),
-  endDate: z.date().optional(),
-  maxAttendees: z.number().positive().optional(),
+  startDate: z.string().min(1, "Start date is required"),
+  endDate: z.string().optional(),
+  timeZone: z.string().refine(isValidTimeZone, "Use an IANA timezone, such as Asia/Kolkata"),
+  maxAttendees: z.number().int().positive().optional(),
   isPublic: z.boolean().default(true),
-  status: z.enum(["DRAFT", "PUBLISHED", "CANCELLED", "COMPLETED"]).default("PUBLISHED"),
+  status: z.enum(["DRAFT", "PUBLISHED", "CANCELLED", "COMPLETED"]).default("DRAFT"),
 }).refine((data) => {
-  if (data.endDate && data.startDate) {
-    return data.endDate >= data.startDate;
-  }
-  return true;
+  try { return !data.endDate || wallTimeToUtc(data.endDate, data.timeZone) >= wallTimeToUtc(data.startDate, data.timeZone); }
+  catch { return false; }
 }, {
   message: "End date must be after start date",
   path: ["endDate"],
@@ -59,28 +48,38 @@ type EventFormData = z.infer<typeof eventSchema>;
 
 interface EventFormProps {
   event?: any;
-  onSubmit: (data: EventFormData) => Promise<void>;
+  onSubmit: (data: any) => Promise<void>;
   onCancel: () => void;
   isLoading?: boolean;
 }
 
 export function EventForm({ event, onSubmit, onCancel, isLoading }: EventFormProps) {
+  const initialZone = event?.timeZone || 'UTC';
+  const statusOptions = !event ? ["DRAFT", "PUBLISHED"] : event.status === "DRAFT" ? ["DRAFT", "PUBLISHED", "CANCELLED"] : event.status === "PUBLISHED" ? ["PUBLISHED", "CANCELLED", "COMPLETED"] : [event.status];
   const form = useForm<EventFormData>({
     resolver: zodResolver(eventSchema),
     defaultValues: {
       title: event?.title || "",
       description: event?.description || "",
       location: event?.location || "",
-      startDate: event?.startDate ? new Date(event.startDate) : undefined,
-      endDate: event?.endDate ? new Date(event.endDate) : undefined,
+      startDate: event?.startDate ? formatEventInput(event.startDate, initialZone) : '',
+      endDate: event?.endDate ? formatEventInput(event.endDate, initialZone) : '',
+      timeZone: initialZone,
       maxAttendees: event?.maxAttendees || undefined,
       isPublic: event?.isPublic ?? true,
-      status: event?.status || "PUBLISHED",
+      status: event?.status || "DRAFT",
     },
   });
 
+  useEffect(() => {
+    if (!event) form.setValue('timeZone', Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
+  }, [event, form.setValue]);
+
   const handleSubmit = async (data: EventFormData) => {
-    await onSubmit(data);
+    try {
+      await onSubmit({ ...data, startDate: wallTimeToUtc(data.startDate, data.timeZone).toISOString(),
+        endDate: data.endDate ? wallTimeToUtc(data.endDate, data.timeZone).toISOString() : undefined });
+    } catch (error) { form.setError('startDate', { message: error instanceof Error ? error.message : 'Invalid event time' }); }
   };
 
   return (
@@ -133,88 +132,22 @@ export function EventForm({ event, onSubmit, onCancel, isLoading }: EventFormPro
             )}
           />
 
-          <FormField
-            control={form.control}
-            name="startDate"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Start Date & Time</FormLabel>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <FormControl>
-                      <Button
-                        variant="outline"
-                        className={cn(
-                          "w-full pl-3 text-left font-normal",
-                          !field.value && "text-muted-foreground"
-                        )}
-                      >
-                        {field.value ? (
-                          format(field.value, "PPp")
-                        ) : (
-                          <span>Pick start date</span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button>
-                    </FormControl>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={field.value}
-                      onSelect={field.onChange}
-                      disabled={(date) => date < new Date()}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <FormField control={form.control} name="startDate" render={({ field }) => (
+            <FormItem><FormLabel>Start date and time</FormLabel><FormControl>
+              <Input type="datetime-local" {...field} />
+            </FormControl><FormMessage /></FormItem>
+          )} />
+          <FormField control={form.control} name="endDate" render={({ field }) => (
+            <FormItem><FormLabel>End date and time (optional)</FormLabel><FormControl>
+              <Input type="datetime-local" {...field} />
+            </FormControl><FormMessage /></FormItem>
+          )} />
 
-          <FormField
-            control={form.control}
-            name="endDate"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>End Date & Time (Optional)</FormLabel>
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <FormControl>
-                      <Button
-                        variant="outline"
-                        className={cn(
-                          "w-full pl-3 text-left font-normal",
-                          !field.value && "text-muted-foreground"
-                        )}
-                      >
-                        {field.value ? (
-                          format(field.value, "PPp")
-                        ) : (
-                          <span>Pick end date</span>
-                        )}
-                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button>
-                    </FormControl>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={field.value}
-                      onSelect={field.onChange}
-                      disabled={(date) => {
-                        const startDate = form.getValues("startDate");
-                        return date < new Date() || (startDate && date < startDate);
-                      }}
-                      initialFocus
-                    />
-                  </PopoverContent>
-                </Popover>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <FormField control={form.control} name="timeZone" render={({ field }) => (
+            <FormItem className="md:col-span-2"><FormLabel>Event timezone</FormLabel><FormControl>
+              <Input placeholder="Asia/Kolkata" {...field} />
+            </FormControl><p className="text-xs text-muted-foreground">Use the venue&apos;s IANA timezone. Event times are shown in this timezone to every attendee.</p><FormMessage /></FormItem>
+          )} />
 
           <FormField
             control={form.control}
@@ -227,7 +160,7 @@ export function EventForm({ event, onSubmit, onCancel, isLoading }: EventFormPro
                     type="number"
                     placeholder="Leave empty for unlimited"
                     {...field}
-                    onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : undefined)}
+                    onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : undefined)}
                   />
                 </FormControl>
                 <FormMessage />
@@ -248,10 +181,7 @@ export function EventForm({ event, onSubmit, onCancel, isLoading }: EventFormPro
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="DRAFT">Draft</SelectItem>
-                    <SelectItem value="PUBLISHED">Published</SelectItem>
-                    <SelectItem value="CANCELLED">Cancelled</SelectItem>
-                    <SelectItem value="COMPLETED">Completed</SelectItem>
+                    {statusOptions.map((status: string) => <SelectItem key={status} value={status}>{status.charAt(0) + status.slice(1).toLowerCase()}</SelectItem>)}
                   </SelectContent>
                 </Select>
                 <FormMessage />

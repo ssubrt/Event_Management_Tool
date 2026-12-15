@@ -1,14 +1,9 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import Link from "next/link"; // Import Link
-import { format } from "date-fns";
+import { formatEventTime } from "@/lib/timezone";
 import { prisma } from "@/lib/prisma";
 import { RSVPForm } from "@/components/events/rsvp-form";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button"; // Import Button
-import { Calendar, MapPin, Users, Clock, User, ArrowLeft } from "lucide-react"; // Import ArrowLeft icon
+import { Calendar, Clock, MapPin, Users } from "lucide-react";
 
 interface EventPageProps {
   params: {
@@ -25,13 +20,13 @@ async function getEvent(id: string) {
           select: { id: true, name: true, email: true },
         },
         _count: {
-          select: { rsvps: true },
+          select: { rsvps: { where: { status: "CONFIRMED" } } },
         },
       },
     });
 
     return event;
-  } catch (error :any) {
+  } catch (error: any) {
     console.error("Error fetching event:", error);
     return null;
   }
@@ -44,183 +39,156 @@ export default async function PublicEventPage({ params }: EventPageProps) {
     notFound();
   }
 
-  const isEventFull = event.maxAttendees && event._count.rsvps >= event.maxAttendees;
-  const isEventPast = new Date(event.startDate) < new Date();
+  const isEventFull =
+    event.maxAttendees && event._count.rsvps >= event.maxAttendees;
+  const isEventPast = new Date(event.endDate ?? event.startDate) < new Date();
+
+  const organizer = event.creator.name || event.creator.email;
+  const dateFormat = new Intl.DateTimeFormat("en-US", {
+    timeZone: event.timeZone,
+    dateStyle: "full",
+    timeStyle: "short",
+  });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      {/* Header */}
-      <div className="bg-white border-b">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="text-center">
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">
-              {event.title}
-            </h1>
-            <p className="text-lg text-gray-600">
-              You`re invited to join this event
-            </p>
-          </div>
-        </div>
-      </div>
+    <main className="workspace-page">
+      <div className="mx-auto max-w-6xl px-4 pb-12 pt-4 sm:px-6 sm:pt-6 lg:px-8">
+        <Link
+          href="/events"
+          className="mb-4 inline-flex min-h-11 items-center text-sm font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        >
+          Browse events
+        </Link>
+        <header className="relative isolate overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 px-5 py-7 text-white dark:border-slate-700 sm:rounded-3xl sm:px-10 sm:py-12">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_#115e59_0%,_transparent_65%)]"
+          />
+          <p className="mb-4 flex items-start gap-2 text-sm font-medium text-teal-200 sm:text-base">
+            <Calendar aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+            <time dateTime={event.startDate.toISOString()}>
+              {formatEventTime(event.startDate, event.timeZone)}
+            </time>
+          </p>
+          <h1 className="max-w-3xl [overflow-wrap:anywhere] text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
+            {event.title}
+          </h1>
+          <p className="mt-4 [overflow-wrap:anywhere] text-slate-200">
+            Hosted by {organizer}
+          </p>
+          {!isEventPast && !isEventFull && (
+            <a
+              href="#rsvp"
+              className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-teal-200 px-4 text-sm font-semibold text-slate-950 hover:bg-teal-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white lg:hidden"
+            >
+              Go to RSVP
+            </a>
+          )}
+        </header>
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Back Button */}
-          <div className="mb-4">
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/dashboard">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Dashboard
-              </Link>
-            </Button>
-          </div>
-          
-        <div className="grid gap-8 lg:grid-cols-3">
-          {/* Event Details */}
-          <div className="lg:col-span-2 space-y-6">
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-2xl">Event Details</CardTitle>
-                  <Badge
-                    variant={event.status === "PUBLISHED" ? "default" : "secondary"}
-                    className="capitalize"
-                  >
-                    {event.status.toLowerCase()}
-                  </Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {event.description && (
-                  <div>
-                    <h3 className="font-semibold text-gray-900 mb-2">Description</h3>
-                    <p className="text-gray-700 leading-relaxed">
-                      {event.description}
-                    </p>
-                  </div>
-                )}
-
-                <Separator />
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="flex items-start space-x-3">
-                    <Calendar className="h-5 w-5 text-blue-600 mt-0.5" />
-                    <div>
-                      <h4 className="font-medium text-gray-900">Date & Time</h4>
-                      <p className="text-gray-600">
-                        {format(new Date(event.startDate), "EEEE, MMMM d, yyyy")}
-                      </p>
-                      <p className="text-gray-600">
-                        {format(new Date(event.startDate), "h:mm a")}
-                        {event.endDate && (
-                          <> - {format(new Date(event.endDate), "h:mm a")}</>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-
-                  {event.location && (
-                    <div className="flex items-start space-x-3">
-                      <MapPin className="h-5 w-5 text-red-600 mt-0.5" />
-                      <div>
-                        <h4 className="font-medium text-gray-900">Location</h4>
-                        <p className="text-gray-600">{event.location}</p>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="flex items-start space-x-3">
-                    <Users className="h-5 w-5 text-green-600 mt-0.5" />
-                    <div>
-                      <h4 className="font-medium text-gray-900">Attendees</h4>
-                      <p className="text-gray-600">
-                        {event._count.rsvps} registered
-                        {event.maxAttendees && (
-                          <> of {event.maxAttendees} max</>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start space-x-3">
-                    <User className="h-5 w-5 text-purple-600 mt-0.5" />
-                    <div>
-                      <h4 className="font-medium text-gray-900">Organizer</h4>
-                      <div className="flex items-center space-x-2 mt-1">
-                        <Avatar className="h-6 w-6">
-                          <AvatarFallback className="text-xs">
-                            {event.creator.name?.[0] || event.creator.email[0].toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <p className="text-gray-600">
-                          {event.creator.name || event.creator.email}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {isEventPast && (
-                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                    <div className="flex items-center">
-                      <Clock className="h-5 w-5 text-yellow-600 mr-2" />
-                      <p className="text-yellow-800 font-medium">
-                        This event has already taken place.
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                {isEventFull && !isEventPast && (
-                  <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-                    <div className="flex items-center">
-                      <Users className="h-5 w-5 text-red-600 mr-2" />
-                      <p className="text-red-800 font-medium">
-                        This event is currently full.
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* RSVP Form */}
-          <div className="lg:col-span-1">
-            {!isEventPast && !isEventFull ? (
-              <RSVPForm eventId={event.id} eventTitle={event.title} />
-            ) : (
-              <Card>
-                <CardHeader>
-                  <CardTitle>RSVP Not Available</CardTitle>
-                  <CardDescription>
-                    {isEventPast 
-                      ? "This event has already taken place."
-                      : "This event is currently full."
-                    }
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-center py-8">
-                    <div className="mx-auto w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-                      {isEventPast ? (
-                        <Clock className="h-6 w-6 text-gray-400" />
-                      ) : (
-                        <Users className="h-6 w-6 text-gray-400" />
-                      )}
-                    </div>
-                    <p className="text-gray-500">
-                      {isEventPast 
-                        ? "We hope it was a great event!"
-                        : "Check back later in case spots open up."
-                      }
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
+        <div className="mt-4 grid items-start gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+          <section
+            aria-labelledby="event-details"
+            className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:p-8"
+          >
+            <h2
+              id="event-details"
+              className="text-xl font-semibold tracking-tight sm:text-2xl"
+            >
+              Event details
+            </h2>
+            {event.description && (
+              <p className="mt-4 whitespace-pre-wrap [overflow-wrap:anywhere] leading-7 text-slate-600 dark:text-slate-300">
+                {event.description}
+              </p>
             )}
-          </div>
+
+            <dl className="mt-6 divide-y divide-slate-200 border-t border-slate-200 dark:divide-slate-700 dark:border-slate-700">
+              <div className="flex gap-4 py-5">
+                <Clock
+                  aria-hidden="true"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-teal-700 dark:text-teal-300"
+                />
+                <div className="min-w-0">
+                  <dt className="font-semibold">Schedule</dt>
+                  <dd className="mt-1 space-y-1 [overflow-wrap:anywhere] text-sm leading-6 text-slate-600 dark:text-slate-300">
+                    <p>
+                      <span className="font-medium text-slate-800 dark:text-slate-200">
+                        Starts{" "}
+                      </span>
+                      <time dateTime={event.startDate.toISOString()}>
+                        {dateFormat.format(event.startDate)}
+                      </time>
+                    </p>
+                    {event.endDate && (
+                      <p>
+                        <span className="font-medium text-slate-800 dark:text-slate-200">
+                          Ends{" "}
+                        </span>
+                        <time dateTime={event.endDate.toISOString()}>
+                          {dateFormat.format(event.endDate)}
+                        </time>
+                      </p>
+                    )}
+                    <p>{event.timeZone}</p>
+                  </dd>
+                </div>
+              </div>
+
+              {event.location && (
+                <div className="flex gap-4 py-5">
+                  <MapPin
+                    aria-hidden="true"
+                    className="mt-0.5 h-5 w-5 shrink-0 text-teal-700 dark:text-teal-300"
+                  />
+                  <div className="min-w-0">
+                    <dt className="font-semibold">Location</dt>
+                    <dd className="mt-1 [overflow-wrap:anywhere] text-sm leading-6 text-slate-600 dark:text-slate-300">
+                      {event.location}
+                    </dd>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex gap-4 pt-5">
+                <Users
+                  aria-hidden="true"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-teal-700 dark:text-teal-300"
+                />
+                <div>
+                  <dt className="font-semibold">Attendance</dt>
+                  <dd className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                    {event._count.rsvps}
+                    {event.maxAttendees ? ` of ${event.maxAttendees}` : ""}{" "}
+                    registered
+                  </dd>
+                </div>
+              </div>
+            </dl>
+          </section>
+
+          {!isEventPast && !isEventFull ? (
+            <RSVPForm eventId={event.id} eventTitle={event.title} />
+          ) : (
+            <section
+              aria-labelledby="registration-closed"
+              className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:p-8"
+            >
+              <h2
+                id="registration-closed"
+                className="text-xl font-semibold tracking-tight sm:text-2xl"
+              >
+                Registration closed
+              </h2>
+              <p className="mt-3 leading-7 text-slate-600 dark:text-slate-300">
+                {isEventPast
+                  ? "This event has already taken place."
+                  : "This event has reached capacity."}
+              </p>
+            </section>
+          )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

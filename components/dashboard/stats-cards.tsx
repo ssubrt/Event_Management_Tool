@@ -8,6 +8,8 @@ interface StatsCardsProps {
     totalEvents: number;
     publishedEvents: number;
     totalRsvps: number;
+    confirmedRsvps: number;
+    upcomingEvents: number;
   };
 }
 
@@ -26,16 +28,16 @@ export function StatsCards({ stats }: StatsCardsProps) {
       description: "Live events",
     },
     {
-      title: "Total RSVPs",
-      value: stats.totalRsvps,
+      title: "Confirmed attendees",
+      value: stats.confirmedRsvps,
       icon: Users,
-      description: "Total attendees",
+      description: `${stats.totalRsvps} total RSVPs`,
     },
     {
-      title: "Average RSVPs",
-      value: stats.totalEvents > 0 ? Math.round(stats.totalRsvps / stats.totalEvents) : 0,
+      title: "Upcoming events",
+      value: stats.upcomingEvents,
       icon: TrendingUp,
-      description: "Per event",
+      description: "Published and still open",
     },
   ];
 
@@ -44,15 +46,19 @@ export function StatsCards({ stats }: StatsCardsProps) {
       {cards.map((card) => {
         const Icon = card.icon;
         return (
-          <Card key={card.title} className="hover:shadow-md transition-shadow">
+          <Card key={card.title} className="transition-shadow hover:shadow-md">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
                 {card.title}
               </CardTitle>
-              <Icon className="h-4 w-4 text-muted-foreground" />
+              <span className="rounded-lg bg-muted p-2 text-muted-foreground">
+                <Icon className="h-4 w-4" />
+              </span>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{card.value}</div>
+              <div className="text-3xl font-semibold tracking-tight text-foreground">
+                {card.value}
+              </div>
               <p className="text-xs text-muted-foreground">
                 {card.description}
               </p>

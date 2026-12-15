@@ -3,20 +3,20 @@
 import { useEffect, useState } from "react";
 import { useAppSelector } from "@/lib/hooks";
 import { useRouter } from "next/navigation";
-import { AuthProvider } from "@/components/auth/auth-provider";
 import { StatsCards } from "@/components/dashboard/stats-cards";
-import { Navbar } from "@/components/layout/navbar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, TrendingUp } from "lucide-react";
+import { Mail, Plus, TrendingUp } from "lucide-react";
 import Link from "next/link";
-import { toast } from "sonner";
 
 interface DashboardStats {
   totalEvents: number;
   publishedEvents: number;
   totalRsvps: number;
+  confirmedRsvps: number;
+  declinedRsvps: number;
+  upcomingEvents: number;
   recentEvents: any[];
 }
 
@@ -29,8 +29,7 @@ function DashboardContent() {
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
       // Redirect to login page if not authenticated
-      router.push("/auth/login");
-      toast.error("You must be logged in to access the dashboard.");  
+      router.replace("/auth/login");
       return;
     }
 
@@ -41,12 +40,7 @@ function DashboardContent() {
 
   const fetchDashboardStats = async () => {
     try {
-      const token = localStorage.getItem('auth_token');
-      const response = await fetch("/api/dashboard/stats", {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
+      const response = await fetch("/api/dashboard/stats", { cache: 'no-store' });
       if (response.ok) {
         const data = await response.json();
         setStats(data);
@@ -60,9 +54,9 @@ function DashboardContent() {
 
   if (authLoading || !isAuthenticated || !user) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="workspace-page">
+
+        <div className="workspace-main">
           <div className="space-y-8">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               {[...Array(4)].map((_, i) => (
@@ -80,21 +74,20 @@ function DashboardContent() {
     );
   }
 
+  const requestedRole = user.role === "EVENT_OWNER" ? "Staff" : "Admin";
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
+    <div className="workspace-page">
+
       
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="workspace-main">
         <div className="space-y-8">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">
-                Welcome back, {user.name || "User"}!
-              </h1>
-              <p className="mt-2 text-gray-600">
-                Here`s what`s happening with your events today.
-              </p>
+              <p className="workspace-eyebrow">Overview</p>
+              <h1 className="workspace-title">Good to see you, {user.name || "there"}.</h1>
+              <p className="workspace-subtitle">A clear view of your events and registrations.</p>
             </div>
             <div className="mt-4 sm:mt-0">
               <Button asChild>
@@ -145,10 +138,10 @@ function DashboardContent() {
                           className="flex items-center justify-between p-4 border rounded-lg hover:shadow-sm transition-shadow"
                         >
                           <div>
-                            <h4 className="font-medium text-gray-900">
+                            <h4 className="font-medium text-foreground">
                               {event.title}
                             </h4>
-                            <p className="text-sm text-gray-500">
+                            <p className="text-sm text-muted-foreground">
                               {event._count.rsvps} attendees
                             </p>
                           </div>
@@ -160,7 +153,7 @@ function DashboardContent() {
                     </div>
                   ) : (
                     <div className="text-center py-8">
-                      <p className="text-gray-500 mb-4">
+                      <p className="text-muted-foreground mb-4">
                         No events created yet. Start by creating your first event!
                       </p>
                       <Button asChild>
@@ -215,6 +208,25 @@ function DashboardContent() {
                   </div>
                 </CardContent>
               </Card>
+
+              {user.role !== "ADMIN" && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Interested in becoming {requestedRole}?</CardTitle>
+                    <CardDescription>
+                      Email us to request the {requestedRole} role. We will review your request.
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Button variant="outline" className="w-full justify-start" asChild>
+                      <a href={`mailto:subratgangwar03@gmail.com?subject=${encodeURIComponent(`${requestedRole} role request`)}`}>
+                        <Mail className="mr-2 h-4 w-4" />
+                        Request {requestedRole} access
+                      </a>
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
             </div>
           </div>
         </div>
@@ -224,9 +236,5 @@ function DashboardContent() {
 }
 
 export default function DashboardPage() {
-  return (
-    <AuthProvider>
-      <DashboardContent />
-    </AuthProvider>
-  );
+  return <DashboardContent />;
 }

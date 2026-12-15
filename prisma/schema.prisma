@@ -8,6 +8,7 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 enum UserRole {
@@ -29,6 +30,12 @@ enum RSVPStatus {
   DECLINED
 }
 
+enum AccountTokenPurpose {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+  INVITATION
+}
+
 model User {
   id        String   @id @default(cuid())
   email     String   @unique
@@ -37,9 +44,12 @@ model User {
   role      UserRole @default(EVENT_OWNER)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  emailVerifiedAt DateTime?
+  sessionVersion Int @default(0)
 
   // Relations
   events Event[]
+  accountTokens AccountToken[]
 
   @@map("users")
 }
@@ -51,6 +61,7 @@ model Event {
   location    String?
   startDate   DateTime
   endDate     DateTime?
+  timeZone    String      @default("UTC")
   maxAttendees Int?
   status      EventStatus @default(DRAFT)
   isPublic    Boolean     @default(true)
@@ -81,4 +92,39 @@ model RSVP {
 
   @@unique([eventId, email])
   @@map("rsvps")
+}
+
+model RateLimit {
+  key      String   @id
+  attempts Int      @default(0)
+  resetAt  DateTime
+
+  @@map("rate_limits")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String
+  subjectId String
+  action    String
+  before    String?
+  after     String?
+  createdAt DateTime @default(now())
+
+  @@index([subjectId, createdAt])
+  @@map("audit_logs")
+}
+
+model AccountToken {
+  id        String @id @default(cuid())
+  userId    String
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose   AccountTokenPurpose
+  tokenHash String @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, purpose, expiresAt])
+  @@map("account_tokens")
 }

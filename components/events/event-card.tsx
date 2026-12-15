@@ -1,6 +1,6 @@
 "use client";
 
-import { format } from "date-fns";
+import { formatEventTime } from '@/lib/timezone';
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -17,10 +17,12 @@ import { Calendar, MapPin, Users, MoreVertical, Edit, Trash2, Eye, ExternalLink 
 interface EventCardProps {
   event: {
     id: string;
+    creatorId: string;
     title: string;
     description?: string;
     location?: string;
     startDate: string;
+    timeZone: string;
     endDate?: string;
     status: string;
     isPublic: boolean;
@@ -40,10 +42,10 @@ interface EventCardProps {
 
 export function EventCard({ event, onEdit, onDelete, showActions = true }: EventCardProps) {
   const statusColors = {
-    DRAFT: "bg-gray-100 text-gray-800",
-    PUBLISHED: "bg-green-100 text-green-800",
-    CANCELLED: "bg-red-100 text-red-800",
-    COMPLETED: "bg-blue-100 text-blue-800",
+    DRAFT: "bg-muted text-foreground",
+    PUBLISHED: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200",
+    CANCELLED: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200",
+    COMPLETED: "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
   };
 
   return (
@@ -93,7 +95,7 @@ export function EventCard({ event, onEdit, onDelete, showActions = true }: Event
                   {onDelete && event.status !== 'COMPLETED' && (
                     <DropdownMenuItem 
                       onClick={() => onDelete(event.id)}
-                      className="text-red-600 focus:text-red-600"
+                      className="text-destructive focus:text-destructive"
                     >
                       <Trash2 className="mr-2 h-4 w-4" />
                       Delete
@@ -111,9 +113,9 @@ export function EventCard({ event, onEdit, onDelete, showActions = true }: Event
           <div className="flex items-center">
             <Calendar className="mr-2 h-4 w-4" />
             <span>
-              {format(new Date(event.startDate), "PPp")}
+              {formatEventTime(event.startDate, event.timeZone || 'UTC')}
               {event.endDate && (
-                <> - {format(new Date(event.endDate), "PPp")}</>
+                <> – {formatEventTime(event.endDate, event.timeZone || 'UTC')}</>
               )}
             </span>
           </div>
