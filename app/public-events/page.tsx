@@ -11,21 +11,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Calendar, Clock, MapPin, Users, ExternalLink } from "lucide-react";
+import { Calendar, MapPin, Users, ExternalLink, Search } from "lucide-react";
 import { toast } from "sonner";
-import { Navbar } from "@/components/layout/navbar";
+import { formatEventTime } from '@/lib/timezone';
 
-
-const formatDate = (iso?: string | null) => {
-  if (!iso) return "—";
-  try {
-    const d = new Date(iso);
-    return d.toLocaleString();
-  } catch {
-    return iso;
-  }
-};
 
 interface EventProps {
   id: string;
@@ -33,6 +24,7 @@ interface EventProps {
   description: string | null;
   location: string | null;
   startDate: string;
+  timeZone: string;
   endDate: string | null;
   maxAttendees: number | null;
   creator: {
@@ -47,29 +39,30 @@ interface EventProps {
 function PublicEvents() {
   const [isLoading, setIsLoading] = useState(true);
   const [events, setEvents] = useState<EventProps[]>([]);
+  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
   const router = useRouter();
 
+  useEffect(() => { const timer = window.setTimeout(() => { setPage(1); setQuery(search); }, 300); return () => window.clearTimeout(timer); }, [search]);
   useEffect(() => {
     fetchPublicEvents();
-  }, []);
+  }, [query, page]);
 
   const fetchPublicEvents = async () => {
     try {
       setIsLoading(true);
-      const token = localStorage.getItem("auth_token");
-      if (!token) {
-        return;
-      }
-
-      const response = await fetch("/api/public-events", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      const params = new URLSearchParams({ page: String(page) });
+      if (query) params.set('search', query);
+      const response = await fetch(`/api/public-events?${params}`, {
+        cache: "no-store",
       });
 
       if (response.ok) {
         const data = await response.json();
         setEvents(data.events);
+        setPages(data.pagination?.pages || 1);
       } else {
         toast.error("Failed to load public events");
       }
@@ -81,14 +74,17 @@ function PublicEvents() {
     }
   };
 
+  const searchControl = <div className="relative max-w-md"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by title, location, or topic" className="bg-card pl-9" aria-label="Search public events" /></div>;
+
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+      <div className="workspace-page">
+
+        <div className="workspace-main space-y-10">
           <div className="flex justify-between items-center">
-            <h2 className="text-2xl font-bold">Discover Events</h2>
+            <h2 className="workspace-title">Discover events</h2>
           </div>
+          {searchControl}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[...Array(6)].map((_, i) => (
               <Card key={i} className="overflow-hidden">
@@ -116,12 +112,13 @@ function PublicEvents() {
 
   if (!events.length) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+      <div className="workspace-page">
+
+        <div className="workspace-main space-y-10">
           <div className="flex justify-between items-center">
-            <h2 className="text-2xl font-bold">Discover Events</h2>
+            <h2 className="workspace-title">Discover events</h2>
           </div>
+          {searchControl}
           <Card className="bg-muted/50">
             <CardContent className="py-8 text-center">
               <p className="text-muted-foreground">
@@ -135,13 +132,14 @@ function PublicEvents() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
+    <div className="workspace-page">
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+      <div className="workspace-main space-y-10">
         <div className="flex justify-between items-center">
-          <h2 className="text-2xl font-bold">Discover Events</h2>
+          <div><p className="workspace-eyebrow">Open to everyone</p><h2 className="workspace-title">Discover events</h2><p className="workspace-subtitle">Find upcoming public events and reserve your place.</p></div>
         </div>
+        {searchControl}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {events.map((event) => (
             <Card key={event.id} className="overflow-hidden flex flex-col">
@@ -160,7 +158,7 @@ function PublicEvents() {
                 <div className="space-y-2 text-sm">
                   <div className="flex items-center text-muted-foreground">
                     <Calendar className="mr-2 h-4 w-4" />
-                    {formatDate(event.startDate)}
+                    {formatEventTime(event.startDate, event.timeZone || 'UTC')}
                   </div>
                   {event.location && (
                     <div className="flex items-center text-muted-foreground">
@@ -187,6 +185,7 @@ function PublicEvents() {
             </Card>
           ))}
         </div>
+        {pages > 1 && <div className="flex items-center justify-end gap-3"><Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button><span className="text-sm text-muted-foreground">Page {page} of {pages}</span><Button variant="outline" disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</Button></div>}
       </div>
     </div>
   );

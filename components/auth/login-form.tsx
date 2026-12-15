@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, Mail, Lock } from "lucide-react";
 import { toast } from "sonner";
+import Link from 'next/link';
 
 export function LoginForm() {
   const [email, setEmail] = useState("");
@@ -41,11 +42,8 @@ export function LoginForm() {
         return;
       }
 
-      // Store credentials in Redux and localStorage
-      dispatch(setCredentials({
-        user: data.user,
-        token: data.token,
-      }));
+      // The session cookie is set by the server; Redux holds display state only.
+      dispatch(setCredentials(data.user));
 
       toast.success('Login successful!');
       router.push("/dashboard");
@@ -108,6 +106,7 @@ export function LoginForm() {
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Sign In
           </Button>
+          <div className="flex justify-between text-sm text-muted-foreground"><Link href="/auth/forgot" className="hover:underline">Forgot password?</Link><Link href="/auth/resend-verification" className="hover:underline">Resend verification</Link></div>
         </form>
       </CardContent>
     </Card>

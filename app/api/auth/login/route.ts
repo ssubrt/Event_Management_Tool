@@ -1,16 +1,23 @@
+import { logServerError } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { comparePassword, generateToken } from '@/lib/auth-utils';
 import { z } from 'zod';
+import { setSessionCookie } from '@/lib/session';
+import { enforceRateLimit } from '@/lib/rate-limit';
+import { readJsonBody, bodyErrorResponse } from '@/lib/request-json';
 
 const loginSchema = z.object({
-  email: z.string().email('Valid email is required'),
+  email: z.string().trim().email('Valid email is required').transform((value) => value.toLowerCase()),
   password: z.string().min(1, 'Password is required'),
 });
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    if (request.headers.get('origin') !== request.nextUrl.origin) return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    const limited = await enforceRateLimit(request, 'login', 10, 900);
+    if (limited) return limited;
+    const body = await readJsonBody(request, 4096);
     const validatedData = loginSchema.parse(body);
 
     // Find user by email
@@ -34,23 +41,26 @@ export async function POST(request: NextRequest) {
         { status: 401 }
       );
     }
+    if (!user.emailVerifiedAt) return NextResponse.json({ error: 'Please verify your email before signing in' }, { status: 403 });
 
     // Generate JWT token
     const token = generateToken({
       userId: user.id,
       email: user.email,
       role: user.role,
+      sessionVersion: user.sessionVersion,
     });
 
     // Return user data (without password)
     const { password: _, ...userWithoutPassword } = user;
 
-    return NextResponse.json({
-      user: userWithoutPassword,
-      token,
-    });
+    const response = NextResponse.json({ user: userWithoutPassword });
+    setSessionCookie(response, token);
+    return response;
   } catch (error :any) {
-    console.error('Login error:', error);
+    const bodyError = bodyErrorResponse(error);
+    if (bodyError) return bodyError;
+    logServerError('auth.login', error);
     if (error instanceof z.ZodError) {
       return NextResponse.json(
         { error: 'Validation failed', details: error.errors },

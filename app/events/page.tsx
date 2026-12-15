@@ -3,8 +3,6 @@
 import { useEffect, useState } from "react";
 import { useAppSelector } from "@/lib/hooks";
 import { useRouter } from "next/navigation";
-import { AuthProvider } from "@/components/auth/auth-provider";
-import { Navbar } from "@/components/layout/navbar";
 import { EventCard } from "@/components/events/event-card";
 import { EventForm } from "@/components/events/event-form";
 import { Button } from "@/components/ui/button";
@@ -15,13 +13,10 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { Plus, Search, Filter } from "lucide-react";
+import { UserRole } from "@prisma/client";
 
 export default function EventsPage() {
-  return (
-    <AuthProvider>
-      <EventsContent />
-    </AuthProvider>
-  );
+  return <EventsContent />;
 }
 
 function EventsContent() {
@@ -30,6 +25,9 @@ function EventsContent() {
   const [events, setEvents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -45,41 +43,38 @@ function EventsContent() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => { setPage(1); setDebouncedSearch(searchTerm); }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchTerm]);
+
+  useEffect(() => {
     if (!authLoading && !isAuthenticated) {
-      toast.error("You must be logged in to access your events.");
-      router.push("/auth/login");
+      router.replace("/auth/login");
       return;
     }
 
     if (isAuthenticated && user) {
       fetchEvents();
     }
-  }, [isAuthenticated, authLoading, user, router, statusFilter]);
+  }, [isAuthenticated, authLoading, user, router, statusFilter, page, debouncedSearch]);
   const fetchEvents = async () => {
+    setIsLoading(true);
     try {
-      const token = localStorage.getItem('auth_token');
-      if (!token) {
-        router.push("/auth/login");
-        return;
-      }
-
-      const params = new URLSearchParams();
-      if (statusFilter) params.append("status", statusFilter);
+      const params = new URLSearchParams({ page: String(page), limit: "12" });
+      if (statusFilter && statusFilter !== "ALL") params.append("status", statusFilter);
+      if (debouncedSearch) params.append("search", debouncedSearch);
       
-      const response = await fetch(`/api/events?${params.toString()}`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
+      const response = await fetch(`/api/events?${params.toString()}`, { cache: 'no-store' });
 
       if (response.status === 401) {
-        router.push("/auth/login");
+        router.replace("/auth/login");
         return;
       }
 
       if (response.ok) {
         const data = await response.json();
         setEvents(data.events || []);
+        setTotalPages(data.pagination?.pages || 1);
       } else {
         toast.error("Failed to fetch events");
       }
@@ -94,12 +89,10 @@ function EventsContent() {
   const handleCreateEvent = async (data: any) => {
     setIsSubmitting(true);
     try {
-      const token = localStorage.getItem('auth_token');
       const response = await fetch("/api/events", {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
-          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify(data),
       });
@@ -124,12 +117,10 @@ function EventsContent() {
     
     setIsSubmitting(true);
     try {
-      const token = localStorage.getItem('auth_token');
       const response = await fetch(`/api/events/${selectedEvent.id}`, {
         method: "PUT",
         headers: { 
           "Content-Type": "application/json",
-          'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify(data),
       });
@@ -152,12 +143,8 @@ function EventsContent() {
 
   const handleDeleteEvent = async () => {
     try {
-      const token = localStorage.getItem('auth_token');
       const response = await fetch(`/api/events/${deleteEventId}`, {
         method: "DELETE",
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
       });
 
       if (response.ok) {
@@ -174,16 +161,13 @@ function EventsContent() {
     }
   };
 
-  const filteredEvents = events.filter((event: any) =>
-    event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    event.description?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredEvents = events;
 
   if (authLoading || !isAuthenticated || !user) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="workspace-page">
+
+        <div className="workspace-main">
           <Skeleton className="h-8 w-64 mb-8" />
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {[...Array(6)].map((_, i) => (
@@ -196,17 +180,18 @@ function EventsContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
+    <div className="workspace-page">
+
       
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="workspace-main">
         <div className="space-y-8">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">My Events</h1>
-              <p className="mt-2 text-gray-600">
-                Create and manage your events
+              <p className="workspace-eyebrow">Event workspace</p>
+              <h1 className="workspace-title">{user.role === UserRole.EVENT_OWNER ? "My events" : "All events"}</h1>
+              <p className="workspace-subtitle">
+                {user.role === UserRole.EVENT_OWNER ? "Create and manage your events" : "Manage events across the platform"}
               </p>
             </div>
             <Button onClick={() => setShowCreateModal(true)}>
@@ -218,7 +203,7 @@ function EventsContent() {
           {/* Filters */}
           <div className="flex flex-col sm:flex-row gap-4">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search events..."
                 value={searchTerm}
@@ -226,7 +211,7 @@ function EventsContent() {
                 className="pl-10"
               />
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <Select value={statusFilter} onValueChange={(value) => { setPage(1); setStatusFilter(value); }}>
               <SelectTrigger className="w-full sm:w-48">
                 <div className="flex items-center">
                   <Filter className="mr-2 h-4 w-4" />
@@ -256,14 +241,14 @@ function EventsContent() {
                 <EventCard
                   key={event.id}
                   event={event}
-                  onEdit={(event) => {
+                  onEdit={event.creatorId === user.id || user.role === UserRole.ADMIN || user.role === UserRole.STAFF ? (event) => {
                     setSelectedEvent(event);
                     setShowEditModal(true);
-                  }}
-                  onDelete={(eventId) => {
+                  } : undefined}
+                  onDelete={event.creatorId === user.id || user.role === UserRole.ADMIN ? (eventId) => {
                     setDeleteEventId(eventId);
                     setShowDeleteDialog(true);
-                  }}
+                  } : undefined}
                   showActions={true}
                 />
               ))}
@@ -272,19 +257,19 @@ function EventsContent() {
             <div className="text-center py-12">
               <div className="max-w-md mx-auto">
                 <div className="mb-4">
-                  <div className="mx-auto w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
-                    <Plus className="h-6 w-6 text-gray-400" />
+                  <div className="mx-auto w-12 h-12 bg-muted rounded-full flex items-center justify-center">
+                    <Plus className="h-6 w-6 text-muted-foreground" />
                   </div>
                 </div>
-                <h3 className="text-lg font-medium text-gray-900 mb-2">
-                  {searchTerm || statusFilter ? "No events found" : "No events yet"}
+                <h3 className="text-lg font-medium text-foreground mb-2">
+                  {searchTerm || statusFilter !== "ALL" ? "No events found" : "No events yet"}
                 </h3>
-                <p className="text-gray-500 mb-6">
-                  {searchTerm || statusFilter
+                <p className="text-muted-foreground mb-6">
+                  {searchTerm || statusFilter !== "ALL"
                     ? "Try adjusting your search or filter criteria."
                     : "Get started by creating your first event."}
                 </p>
-                {!searchTerm && !statusFilter && (
+                {!searchTerm && statusFilter === "ALL" && (
                   <Button onClick={() => setShowCreateModal(true)}>
                     <Plus className="mr-2 h-4 w-4" />
                     Create Your First Event
@@ -293,6 +278,11 @@ function EventsContent() {
               </div>
             </div>
           )}
+          {totalPages > 1 && <div className="flex items-center justify-end gap-3 border-t border-border pt-5">
+            <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
+            <span className="text-sm text-muted-foreground">Page {page} of {totalPages}</span>
+            <Button variant="outline" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>Next</Button>
+          </div>}
         </div>
       </div>
 
@@ -349,7 +339,7 @@ function EventsContent() {
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteEvent}
-              className="bg-red-600 hover:bg-red-700"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Delete Event
             </AlertDialogAction>
