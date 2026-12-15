@@ -3,8 +3,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { hashPassword } from '@/lib/auth-utils';
 import { z } from 'zod';
-import { AccountTokenPurpose } from '@prisma/client';
-import { createAccountToken, emailConfigured, sendAccountEmail } from '@/lib/account-email';
 import { enforceRateLimit } from '@/lib/rate-limit';
 import { readJsonBody, bodyErrorResponse } from '@/lib/request-json';
 
@@ -21,7 +19,6 @@ export async function POST(request: NextRequest) {
     if (limited) return limited;
     const body = await readJsonBody(request, 4096);
     const validatedData = registerSchema.parse(body);
-    if (!emailConfigured()) return NextResponse.json({ error: 'Email delivery is not configured' }, { status: 503 });
 
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({
@@ -39,7 +36,7 @@ export async function POST(request: NextRequest) {
     const hashedPassword = await hashPassword(validatedData.password);
 
     // Create user
-    const user = await prisma.user.create({
+    await prisma.user.create({
       data: {
         name: validatedData.name,
         email: validatedData.email,
@@ -48,14 +45,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    const accountToken = await createAccountToken(user.id, AccountTokenPurpose.EMAIL_VERIFY, 24);
-    try {
-      await sendAccountEmail(user.email, AccountTokenPurpose.EMAIL_VERIFY, accountToken.token, `verify/${accountToken.id}`);
-    } catch (error) {
-      logServerError('auth.verification_email', error);
-      return NextResponse.json({ error: 'Account created, but the verification email could not be sent. Use Resend verification to try again.' }, { status: 502 });
-    }
-    return NextResponse.json({ message: 'Check your email to verify your account' }, { status: 201 });
+    return NextResponse.json({ message: 'Account created. You can now sign in.' }, { status: 201 });
   } catch (error :any) {
     const bodyError = bodyErrorResponse(error);
     if (bodyError) return bodyError;

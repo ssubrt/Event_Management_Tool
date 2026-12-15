@@ -8,7 +8,6 @@ import { formatEventTime } from '@/lib/timezone';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   Table,
@@ -21,12 +20,12 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { 
-  Calendar, 
-  MapPin, 
-  Users, 
-  Download, 
-  ExternalLink, 
+import {
+  Calendar,
+  MapPin,
+  Users,
+  Download,
+  ExternalLink,
   ArrowLeft,
   Mail,
   Phone,
@@ -93,7 +92,7 @@ export default function EventDetailsPage({ params }: EventDetailsProps) {
     finally { setUpdatingRsvp(null); }
   };
 
-  
+
 useEffect(() => {
   if (!authLoading && !isAuthenticated) {
     router.replace("/auth/login");
@@ -297,7 +296,6 @@ if (authLoading || !isAuthenticated || !user) {
                     </div>
                   )}
 
-                  <Separator />
 
                   <div className="grid gap-4 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
                     <div className="flex min-w-0 items-start gap-3">
@@ -363,7 +361,7 @@ if (authLoading || !isAuthenticated || !user) {
                     <>
                       <ul aria-label="Attendees" className="grid gap-3 sm:grid-cols-2 xl:hidden">
                         {event.rsvps.map((rsvp: Attendee) => (
-                          <li key={rsvp.id} className="min-w-0 rounded-xl border bg-muted/30 p-3 sm:p-4">
+                          <li key={rsvp.id} className="min-w-0 rounded-xl bg-muted/30 p-3 sm:p-4">
                             <AttendeeName attendee={rsvp} />
                             <dl className="my-3 space-y-2 text-sm">
                               <div>

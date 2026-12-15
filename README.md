@@ -15,7 +15,7 @@ EventEase is a Next.js and PostgreSQL application for publishing events, managin
 Admin users can assign Staff or Admin roles from `/admin/users`. Event Owners manage RSVP statuses for their own events; Staff and Admin can manage RSVP statuses across all events. Confirming an RSVP respects event capacity.
 
 ### 🔐 Authentication & Security
-- **Secure Authentication**: JWT-based authentication, email verification, invitations, and password reset
+- **Secure Authentication**: Password sign-in, session cookies, and private invitation links
 - **Protected Routes**: Role-based route protection
 - **Password Encryption**: bcrypt password hashing
 - **Session Management**: HttpOnly cookie sessions with server-side identity checks
@@ -85,10 +85,6 @@ Ensure you have the following installed:
    # Use at least 32 random characters
    JWT_SECRET="replace-with-at-least-32-random-characters"
    
-   # Account emails: use a verified sender domain in Resend
-   RESEND_API_KEY="your-resend-api-key"
-   EMAIL_FROM="EventEase <events@example.com>"
-   APP_URL="http://localhost:3000"
    ```
 
 4. **Database setup**
@@ -128,7 +124,7 @@ After running the database seed, you can use these test accounts to explore the 
 | **Event Owner** | `jane@example.com` | `password123` | Can create and manage own events |
 | **Staff** | `staff@eventease.com` | `password123` | Limited access, can assist with event management |
 
-> **Note:** The seed script preserves existing records and adds missing sample accounts and upcoming events. Run it only in a non-production environment. Public signup creates unverified Event Owner accounts and sends a verification link. Admins invite Staff and Admin accounts from `/admin/users`.
+> **Note:** The seed script preserves existing records and adds missing sample accounts and upcoming events. Run it only in a non-production environment. Public signup creates Event Owner accounts that can sign in immediately. Admins can assign roles or create private, single-use invitation links from `/admin/users`.
 
 ## 📁 Project Structure
 
@@ -199,8 +195,6 @@ The application uses a PostgreSQL database with the following main entities:
 - `POST /api/auth/register` - User registration
 - `POST /api/auth/login` - User login
 - `POST /api/auth/logout` - Clear session
-- `POST /api/auth/request-verification` and `/api/auth/verify` - Verify email
-- `POST /api/auth/request-reset` and `/api/auth/reset` - Reset password
 - `POST /api/auth/invite` - Accept an invitation
 
 ### Events
@@ -218,7 +212,7 @@ The application uses a PostgreSQL database with the following main entities:
 ### Administration
 - `GET /api/admin/users` - Paginated user list (Admin only)
 - `PATCH /api/admin/users/[id]` - Change a user's role (Admin only)
-- `POST /api/admin/invitations` - Invite an account with a chosen role (Admin only)
+- `POST /api/admin/invitations` - Create a private invitation link with a chosen role (Admin only)
 - `GET /api/admin/audit` - Recent role and invitation audit history (Admin only)
 - `PATCH /api/events/[id]/rsvp/[rsvpId]` - Change an RSVP status (authorized event managers)
 
@@ -234,7 +228,7 @@ EventEase uses a comprehensive set of UI components built with Radix UI:
 
 ## 🔐 Authentication Flow
 
-1. **Registration**: Users register with email, name, and password, then verify their email through Resend
+1. **Registration**: Users register with an email, name, and password and can sign in immediately
 2. **Login**: Verified users receive a JWT in an HttpOnly session cookie
 3. **Authorization**: Protected API routes check the JWT and reload the user's role from the database
 4. **Role-based Access**: Owners manage their events; Staff manage all events but cannot delete; Admins manage/delete all events
@@ -275,9 +269,6 @@ Ensure these are set in your production environment:
 DATABASE_URL="your-production-database-url"
 DIRECT_URL="your-direct-production-database-url"
 JWT_SECRET="your-production-jwt-secret"
-RESEND_API_KEY="your-resend-api-key"
-EMAIL_FROM="EventEase <events@your-verified-domain.com>"
-APP_URL="https://yourdomain.com"
 ```
 
 ### Build and Deploy

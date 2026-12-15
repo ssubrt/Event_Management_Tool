@@ -58,14 +58,14 @@ export function EventCard({ event, onEdit, onDelete, showActions = true }: Event
               {event.description || "No description provided"}
             </CardDescription>
           </div>
-          
+
           <div className="flex items-center space-x-2 ml-4">
-            <Badge 
+            <Badge
               className={`${statusColors[event.status as keyof typeof statusColors]} capitalize`}
             >
               {event.status.toLowerCase()}
             </Badge>
-            
+
             {showActions && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -93,7 +93,7 @@ export function EventCard({ event, onEdit, onDelete, showActions = true }: Event
                     </DropdownMenuItem>
                   )}
                   {onDelete && event.status !== 'COMPLETED' && (
-                    <DropdownMenuItem 
+                    <DropdownMenuItem
                       onClick={() => onDelete(event.id)}
                       className="text-destructive focus:text-destructive"
                     >
@@ -107,7 +107,7 @@ export function EventCard({ event, onEdit, onDelete, showActions = true }: Event
           </div>
         </div>
       </CardHeader>
-      
+
       <CardContent className="space-y-4">
         <div className="space-y-2 text-sm text-muted-foreground">
           <div className="flex items-center">
@@ -119,21 +119,21 @@ export function EventCard({ event, onEdit, onDelete, showActions = true }: Event
               )}
             </span>
           </div>
-          
+
           {event.location && (
             <div className="flex items-center">
               <MapPin className="mr-2 h-4 w-4" />
               <span className="truncate">{event.location}</span>
             </div>
           )}
-          
+
           <div className="flex items-center">
             <Users className="mr-2 h-4 w-4" />
             <span>{event._count.rsvps} attendees</span>
           </div>
         </div>
-        
-        <div className="flex items-center justify-between pt-2 border-t">
+
+        <div className="flex items-center justify-between pt-2">
           <div className="flex items-center space-x-2">
             <Avatar className="h-6 w-6">
               <AvatarFallback className="text-xs">
@@ -144,7 +144,7 @@ export function EventCard({ event, onEdit, onDelete, showActions = true }: Event
               {event.creator.name || event.creator.email}
             </span>
           </div>
-          
+
           {event.isPublic && event.status === 'PUBLISHED' && (
             <Button variant="outline" size="sm" asChild>
               <Link href={`/event/${event.id}`}>

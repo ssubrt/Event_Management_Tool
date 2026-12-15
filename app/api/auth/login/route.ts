@@ -41,7 +41,6 @@ export async function POST(request: NextRequest) {
         { status: 401 }
       );
     }
-    if (!user.emailVerifiedAt) return NextResponse.json({ error: 'Please verify your email before signing in' }, { status: 403 });
 
     // Generate JWT token
     const token = generateToken({

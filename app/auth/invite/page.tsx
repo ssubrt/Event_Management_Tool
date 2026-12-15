@@ -4,5 +4,5 @@ export default function Page({
 }: {
   searchParams: { token?: string };
 }) {
-  return <AccountActionForm mode="invite" token={searchParams.token} />;
+  return <AccountActionForm token={searchParams.token} />;
 }

@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/auth/password-input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2, Mail, Lock, User } from "lucide-react";
+import { Loader2, Mail, User } from "lucide-react";
 import { toast } from "sonner";
 
 export function RegisterForm() {
@@ -40,7 +41,7 @@ export function RegisterForm() {
         return;
       }
 
-      toast.success(data.message || 'Check your email to verify your account');
+      toast.success(data.message || 'Account created. You can now sign in.');
       router.push("/auth/login");
     } catch (err : any) {
       setError("An unexpected error occurred");
@@ -64,7 +65,7 @@ export function RegisterForm() {
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
-          
+
           <div className="space-y-2">
             <Label htmlFor="name">Full Name</Label>
             <div className="relative">
@@ -80,7 +81,7 @@ export function RegisterForm() {
               />
             </div>
           </div>
-          
+
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <div className="relative">
@@ -96,29 +97,25 @@ export function RegisterForm() {
               />
             </div>
           </div>
-          
+
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="password"
-                type="password"
-                placeholder="Create a password (12+ characters)"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="pl-10"
-                required
-                minLength={12}
-              />
-            </div>
+            <PasswordInput
+              id="password"
+              autoComplete="new-password"
+              placeholder="Create a password (12+ characters)"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={12}
+            />
           </div>
-          
+
           <Button type="submit" className="w-full" disabled={isLoading}>
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             Create Account
           </Button>
-          <Link href="/auth/resend-verification" className="block text-center text-sm text-muted-foreground hover:underline">Already registered? Resend verification</Link>
+          <Link href="/auth/login" className="block text-center text-sm text-muted-foreground hover:underline">Already registered? Sign in</Link>
         </form>
       </CardContent>
     </Card>

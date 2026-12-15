@@ -22,9 +22,9 @@ export async function requireAuth(request: NextRequest): Promise<AuthUser | null
 
   const user = await prisma.user.findUnique({
     where: { id: payload.userId },
-    select: { id: true, email: true, name: true, role: true, sessionVersion: true, emailVerifiedAt: true },
+    select: { id: true, email: true, name: true, role: true, sessionVersion: true },
   });
-  if (!user || !user.emailVerifiedAt || user.sessionVersion !== payload.sessionVersion) return null;
+  if (!user || user.sessionVersion !== payload.sessionVersion) return null;
   return { id: user.id, email: user.email, name: user.name, role: user.role };
 }
 
