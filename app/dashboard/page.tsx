@@ -79,7 +79,7 @@ function DashboardContent() {
   return (
     <div className="workspace-page">
 
-      
+
       <div className="workspace-main">
         <div className="space-y-8">
           {/* Header */}
@@ -135,7 +135,7 @@ function DashboardContent() {
                       {stats.recentEvents.map((event) => (
                         <div
                           key={event.id}
-                          className="flex items-center justify-between p-4 border rounded-lg hover:shadow-sm transition-shadow"
+                          className="flex items-center justify-between p-4 rounded-lg hover:shadow-sm transition-shadow"
                         >
                           <div>
                             <h4 className="font-medium text-foreground">

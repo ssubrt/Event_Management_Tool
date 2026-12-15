@@ -86,7 +86,7 @@ export function RSVPForm({ eventId, eventTitle }: RSVPFormProps) {
 
   if (success) {
     return (
-      <Card className="min-w-0 rounded-2xl border-teal-200 bg-teal-50 dark:border-teal-800 dark:bg-slate-900">
+      <Card className="min-w-0 rounded-2xl bg-teal-50 dark:bg-card">
         <CardContent className="px-6 py-8 sm:px-8">
           <div className="space-y-4 text-center" role="status">
             <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white text-teal-700 dark:bg-teal-950 dark:text-teal-300">
@@ -111,7 +111,7 @@ export function RSVPForm({ eventId, eventTitle }: RSVPFormProps) {
   }
 
   return (
-    <Card id="rsvp" className="min-w-0 scroll-mt-20 rounded-2xl border-t-4 border-t-teal-600 dark:border-slate-700 dark:border-t-teal-400 dark:bg-slate-900">
+    <Card id="rsvp" className="min-w-0 scroll-mt-20 rounded-2xl dark:bg-card">
       <CardHeader className="px-5 sm:px-8 sm:pt-7">
         <CardTitle>Reserve your spot</CardTitle>
         <CardDescription>Submit your RSVP request. The organizer will review it.</CardDescription>
@@ -120,7 +120,7 @@ export function RSVPForm({ eventId, eventTitle }: RSVPFormProps) {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             {error && (
-              <Alert variant="destructive" className="break-words dark:bg-slate-950">
+              <Alert variant="destructive" className="break-words dark:bg-muted">
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
@@ -133,7 +133,7 @@ export function RSVPForm({ eventId, eventTitle }: RSVPFormProps) {
                   <FormItem>
                     <FormLabel>Full Name</FormLabel>
                     <FormControl>
-                      <Input className="h-11 text-base dark:border-slate-600 dark:bg-slate-950" autoComplete="name" placeholder="Enter your full name" {...field} />
+                      <Input className="h-11 text-base dark:bg-muted" autoComplete="name" placeholder="Enter your full name" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -149,7 +149,7 @@ export function RSVPForm({ eventId, eventTitle }: RSVPFormProps) {
                     <FormControl>
                       <Input
                         type="email"
-                        className="h-11 text-base dark:border-slate-600 dark:bg-slate-950"
+                        className="h-11 text-base dark:bg-muted"
                         autoComplete="email"
                         placeholder="Enter your email"
                         {...field}
@@ -170,7 +170,7 @@ export function RSVPForm({ eventId, eventTitle }: RSVPFormProps) {
                   <FormControl>
                     <Input
                       type="tel"
-                      className="h-11 text-base dark:border-slate-600 dark:bg-slate-950"
+                      className="h-11 text-base dark:bg-muted"
                       autoComplete="tel"
                       inputMode="numeric"
                       pattern="[0-9]*"
@@ -195,7 +195,7 @@ export function RSVPForm({ eventId, eventTitle }: RSVPFormProps) {
                     <Textarea
                       placeholder="Add a note for the organizer"
                       rows={3}
-                      className="text-base dark:border-slate-600 dark:bg-slate-950"
+                      className="text-base dark:bg-muted"
                       {...field}
                     />
                   </FormControl>

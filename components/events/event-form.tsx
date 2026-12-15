@@ -193,7 +193,7 @@ export function EventForm({ event, onSubmit, onCancel, isLoading }: EventFormPro
             control={form.control}
             name="isPublic"
             render={({ field }) => (
-              <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 md:col-span-2">
+              <FormItem className="flex flex-row items-center justify-between rounded-lg p-4 md:col-span-2">
                 <div className="space-y-0.5">
                   <FormLabel className="text-base">
                     Public Event

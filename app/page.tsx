@@ -36,11 +36,8 @@ export default function Home() {
       <main>
         <section className="mx-auto grid max-w-7xl gap-14 px-5 pb-20 pt-20 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-28">
           <div>
-            <div className="mb-6 inline-flex items-center rounded-full border border-border bg-accent px-3 py-1 text-xs font-semibold tracking-wide text-accent-foreground">
-              EVENT OPERATIONS, SIMPLIFIED
-            </div>
             <h1 className="max-w-2xl text-4xl font-semibold leading-[1.08] tracking-[-0.045em] sm:text-6xl">
-              Every event, from first draft to final guest.
+              Plan and manage your events
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-muted-foreground">
               A practical workspace for planning events, collecting
@@ -60,8 +57,8 @@ export default function Home() {
               Clear ownership · Simple registration · Useful reporting
             </p>
           </div>
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-[0_24px_65px_rgba(15,23,42,0.09)] sm:p-7">
-            <div className="flex items-center justify-between border-b border-border pb-5">
+          <div className="rounded-2xl bg-card p-5 sm:p-7">
+            <div className="flex items-center justify-between pb-5">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                   Workspace preview
@@ -94,7 +91,7 @@ export default function Home() {
               ].map(([title, meta], index) => (
                 <div
                   key={title}
-                  className="flex items-center gap-3 rounded-xl border border-border p-3.5"
+                  className="flex items-center gap-3 rounded-xl p-3.5"
                 >
                   <span className="grid h-10 w-10 place-items-center rounded-lg bg-muted text-muted-foreground">
                     {index === 0 ? (
@@ -116,19 +113,19 @@ export default function Home() {
             <p className="mt-4 text-xs text-muted-foreground">Illustrative preview</p>
           </div>
         </section>
-        <section className="border-t border-border bg-card">
+        <section className="bg-card">
           <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-700 dark:text-teal-300">
               Built for the work
             </p>
             <h2 className="mt-3 max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl">
-              One reliable place for event operations.
+              Tools for organizers
             </h2>
             <div className="mt-10 grid gap-5 md:grid-cols-3">
               {features.map(({ icon: Icon, title, description }) => (
                 <div
                   key={title}
-                  className="rounded-xl border border-border p-6"
+                  className="rounded-xl p-6"
                 >
                   <span className="grid h-10 w-10 place-items-center rounded-lg bg-muted">
                     <Icon className="h-5 w-5" />
@@ -143,7 +140,7 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <footer className="border-t border-border bg-card">
+      <footer className="bg-card">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-muted-foreground sm:px-8">
           <span>© {new Date().getFullYear()} EventEase</span>
           <div className="flex gap-5">

@@ -48,6 +48,7 @@ function UsersContent() {
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<Role>("STAFF");
   const [inviting, setInviting] = useState(false);
+  const [inviteUrl, setInviteUrl] = useState("");
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -118,6 +119,7 @@ function UsersContent() {
   async function inviteUser(event: React.FormEvent) {
     event.preventDefault();
     setInviting(true);
+    setInviteUrl("");
     try {
       const response = await fetch("/api/admin/invitations", {
         method: "POST",
@@ -139,12 +141,12 @@ function UsersContent() {
       if (
         typeof result !== "object" ||
         result === null ||
-        !("success" in result) ||
-        result.success !== true
+        !("inviteUrl" in result) ||
+        typeof result.inviteUrl !== "string"
       ) {
         throw new Error("The server returned an invalid invitation response");
       }
-      toast.success(`Invitation sent to ${inviteEmail}`);
+      setInviteUrl(result.inviteUrl);
       setInviteEmail("");
       setSearch("");
       setQuery("");
@@ -169,10 +171,9 @@ function UsersContent() {
         <p className="workspace-eyebrow">Administration</p>
         <h1 className="workspace-title">User roles</h1>
         <p className="workspace-subtitle mb-7">
-          Assign Staff and Admin roles. New public accounts start as Event
-          Owners.
+          Confirm the person’s identity before assigning Staff or Admin access.
         </p>
-        <Card className="mb-7">
+        {/* <Card className="mb-7">
           <CardHeader>
             <CardTitle className="text-lg">Invite a team member</CardTitle>
           </CardHeader>
@@ -207,11 +208,28 @@ function UsersContent() {
                 </SelectContent>
               </Select>
               <Button type="submit" disabled={inviting}>
-                {inviting ? "Sending..." : "Send invite"}
+                {inviting ? "Creating…" : "Create invite link"}
               </Button>
             </form>
+            {inviteUrl && (
+              <div className="mt-4 grid gap-2">
+                <label htmlFor="invite-link" className="text-sm font-medium">Private invitation link</label>
+                <div className="flex flex-wrap gap-2">
+                  <Input id="invite-link" readOnly value={inviteUrl} onFocus={(event) => event.currentTarget.select()} className="min-w-0 flex-1" />
+                  <Button type="button" variant="secondary" onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(inviteUrl);
+                      toast.success("Invitation link copied");
+                    } catch {
+                      toast.error("Select the link to copy it manually");
+                    }
+                  }}>Copy link</Button>
+                </div>
+                <p className="text-sm text-muted-foreground">Share privately with the recipient. It expires in 72 hours and works once.</p>
+              </div>
+            )}
           </CardContent>
-        </Card>
+        </Card> */}
         <Input
           className="mb-5 max-w-sm bg-card"
           value={search}
@@ -227,7 +245,7 @@ function UsersContent() {
             {users.map((account) => (
               <div
                 key={account.id}
-                className="flex flex-col gap-3 border rounded-lg p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-lg bg-muted/60 p-4 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
                   <div className="font-medium">
@@ -297,7 +315,7 @@ function UsersContent() {
               audit.map((item) => (
                 <div
                   key={item.id}
-                  className="flex flex-col gap-1 border-b border-border pb-3 text-sm last:border-0 last:pb-0"
+                  className="flex flex-col gap-1 pb-3 text-sm last:pb-0"
                 >
                   <span>
                     <strong>{item.actor}</strong> changed{" "}

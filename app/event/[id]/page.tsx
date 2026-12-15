@@ -59,12 +59,8 @@ export default async function PublicEventPage({ params }: EventPageProps) {
         >
           Browse events
         </Link>
-        <header className="relative isolate overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 px-5 py-7 text-white dark:border-slate-700 sm:rounded-3xl sm:px-10 sm:py-12">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_#115e59_0%,_transparent_65%)]"
-          />
-          <p className="mb-4 flex items-start gap-2 text-sm font-medium text-teal-200 sm:text-base">
+        <header className="rounded-xl bg-primary px-5 py-7 text-primary-foreground sm:px-10 sm:py-12">
+          <p className="mb-4 flex items-start gap-2 text-sm font-medium text-primary-foreground/80 sm:text-base">
             <Calendar aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
             <time dateTime={event.startDate.toISOString()}>
               {formatEventTime(event.startDate, event.timeZone)}
@@ -73,7 +69,7 @@ export default async function PublicEventPage({ params }: EventPageProps) {
           <h1 className="max-w-3xl [overflow-wrap:anywhere] text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
             {event.title}
           </h1>
-          <p className="mt-4 [overflow-wrap:anywhere] text-slate-200">
+          <p className="mt-4 [overflow-wrap:anywhere] text-primary-foreground/80">
             Hosted by {organizer}
           </p>
           {!isEventPast && !isEventFull && (
@@ -89,7 +85,7 @@ export default async function PublicEventPage({ params }: EventPageProps) {
         <div className="mt-4 grid items-start gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <section
             aria-labelledby="event-details"
-            className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:p-8"
+            className="min-w-0 rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900 sm:p-8"
           >
             <h2
               id="event-details"
@@ -103,7 +99,7 @@ export default async function PublicEventPage({ params }: EventPageProps) {
               </p>
             )}
 
-            <dl className="mt-6 divide-y divide-slate-200 border-t border-slate-200 dark:divide-slate-700 dark:border-slate-700">
+            <dl className="mt-6">
               <div className="flex gap-4 py-5">
                 <Clock
                   aria-hidden="true"
@@ -113,7 +109,7 @@ export default async function PublicEventPage({ params }: EventPageProps) {
                   <dt className="font-semibold">Schedule</dt>
                   <dd className="mt-1 space-y-1 [overflow-wrap:anywhere] text-sm leading-6 text-slate-600 dark:text-slate-300">
                     <p>
-                      <span className="font-medium text-slate-800 dark:text-slate-200">
+                      <span className="font-medium text-slate-800 dark:text-primary-foreground/80">
                         Starts{" "}
                       </span>
                       <time dateTime={event.startDate.toISOString()}>
@@ -122,7 +118,7 @@ export default async function PublicEventPage({ params }: EventPageProps) {
                     </p>
                     {event.endDate && (
                       <p>
-                        <span className="font-medium text-slate-800 dark:text-slate-200">
+                        <span className="font-medium text-slate-800 dark:text-primary-foreground/80">
                           Ends{" "}
                         </span>
                         <time dateTime={event.endDate.toISOString()}>
@@ -172,7 +168,7 @@ export default async function PublicEventPage({ params }: EventPageProps) {
           ) : (
             <section
               aria-labelledby="registration-closed"
-              className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900 sm:p-8"
+              className="min-w-0 rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900 sm:p-8"
             >
               <h2
                 id="registration-closed"

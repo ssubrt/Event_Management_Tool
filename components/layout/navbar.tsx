@@ -13,7 +13,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
+
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from "@/components/ui/badge";
@@ -69,7 +69,7 @@ export function Navbar() {
   };
 
   return (
-    <nav aria-label="Main navigation" className="bg-card border-b border-border sticky top-0 z-50 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+    <nav aria-label="Main navigation" className="bg-card sticky top-0 z-50 shadow-sm">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex min-h-16 items-stretch justify-between gap-2">
           <div className="flex">
@@ -78,22 +78,22 @@ export function Navbar() {
                 <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">E</span> EventEase
               </Link>
             </div>
-            
+
             {isAuthenticated && user && (
               <div className="hidden lg:ml-6 lg:flex lg:gap-4 xl:gap-8">
                 {navItems.map((item) => {
                   const Icon = item.icon;
-                  const isActive = pathname === item.href;
-                  
+                  const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
                       className={cn(
-                        "inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors hover:text-primary",
+                        "my-2 inline-flex items-center rounded-lg px-3 text-sm font-medium transition-colors hover:text-primary",
                         isActive
-                          ? "border-primary text-primary"
-                          : "border-transparent text-muted-foreground hover:border-border"
+                          ? "bg-accent text-accent-foreground"
+                          : "text-muted-foreground"
                       )}
                     >
                       <Icon className="mr-2 h-4 w-4" />
@@ -122,10 +122,10 @@ export function Navbar() {
             {isAuthenticated && user ? (
               <>
                 <div className="hidden lg:flex lg:items-center lg:gap-3">
-                    <Badge variant="secondary" className="capitalize border border-border bg-background text-muted-foreground font-medium">
+                    <Badge variant="secondary" className="capitalize bg-background text-muted-foreground font-medium">
                     {user.role.toLowerCase().replace("_", " ")}
                   </Badge>
-                  
+
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" className="relative h-8 w-8 rounded-full">
@@ -147,7 +147,7 @@ export function Navbar() {
                           </p>
                         </div>
                       </DropdownMenuLabel>
-                      <DropdownMenuSeparator />
+
                       <DropdownMenuItem onClick={handleSignOut}>
                         <LogOut className="mr-2 h-4 w-4" />
                         Sign out
@@ -191,11 +191,11 @@ export function Navbar() {
       {/* Mobile menu */}
       {isAuthenticated && user && isMobileMenuOpen && (
         <div className="lg:hidden">
-          <div className="pt-2 pb-3 space-y-1 bg-card border-t border-border">
+          <div className="pt-2 pb-3 space-y-1 bg-card">
             {navItems.map((item) => {
               const Icon = item.icon;
-              const isActive = pathname === item.href;
-              
+              const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+
               return (
                 <Link
                   key={item.href}
@@ -203,7 +203,7 @@ export function Navbar() {
                   className={cn(
                     "flex items-center px-3 py-2 text-base font-medium transition-colors",
                     isActive
-                      ? "bg-primary/10 text-primary border-r-4 border-primary"
+                      ? "bg-primary/10 text-primary  "
                       : "text-muted-foreground hover:bg-muted hover:text-primary"
                   )}
                   onClick={() => setIsMobileMenuOpen(false)}
@@ -213,8 +213,8 @@ export function Navbar() {
                 </Link>
               );
             })}
-            
-            <div className="px-3 py-2 border-t border-border">
+
+            <div className="px-3 py-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0 break-all">
                   <div className="text-sm font-medium text-foreground">

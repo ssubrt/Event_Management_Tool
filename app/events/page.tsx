@@ -63,7 +63,7 @@ function EventsContent() {
       const params = new URLSearchParams({ page: String(page), limit: "12" });
       if (statusFilter && statusFilter !== "ALL") params.append("status", statusFilter);
       if (debouncedSearch) params.append("search", debouncedSearch);
-      
+
       const response = await fetch(`/api/events?${params.toString()}`, { cache: 'no-store' });
 
       if (response.status === 401) {
@@ -91,7 +91,7 @@ function EventsContent() {
     try {
       const response = await fetch("/api/events", {
         method: "POST",
-        headers: { 
+        headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(data),
@@ -114,12 +114,12 @@ function EventsContent() {
 
   const handleEditEvent = async (data: any) => {
     if (!selectedEvent) return;
-    
+
     setIsSubmitting(true);
     try {
       const response = await fetch(`/api/events/${selectedEvent.id}`, {
         method: "PUT",
-        headers: { 
+        headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(data),
@@ -182,7 +182,7 @@ function EventsContent() {
   return (
     <div className="workspace-page">
 
-      
+
       <div className="workspace-main">
         <div className="space-y-8">
           {/* Header */}
@@ -278,7 +278,7 @@ function EventsContent() {
               </div>
             </div>
           )}
-          {totalPages > 1 && <div className="flex items-center justify-end gap-3 border-t border-border pt-5">
+          {totalPages > 1 && <div className="flex items-center justify-end gap-3 pt-5">
             <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</Button>
             <span className="text-sm text-muted-foreground">Page {page} of {totalPages}</span>
             <Button variant="outline" disabled={page >= totalPages} onClick={() => setPage(page + 1)}>Next</Button>
