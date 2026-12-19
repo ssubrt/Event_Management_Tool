@@ -84,8 +84,8 @@ export function EventForm({ event, onSubmit, onCancel, isLoading }: EventFormPro
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
-        <div className="grid gap-4 md:grid-cols-2">
+      <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-5">
+        <section className="rounded-2xl bg-background p-5 sm:p-6"><h3 className="text-lg font-semibold">The essentials</h3><p className="mt-1 text-sm text-muted-foreground">Give people a clear picture of what you are planning.</p><div className="mt-5 grid gap-5 md:grid-cols-2">
           <FormField
             control={form.control}
             name="title"
@@ -131,6 +131,9 @@ export function EventForm({ event, onSubmit, onCancel, isLoading }: EventFormPro
               </FormItem>
             )}
           />
+        </div></section>
+
+        <section className="rounded-2xl bg-background p-5 sm:p-6"><h3 className="text-lg font-semibold">Date and availability</h3><p className="mt-1 text-sm text-muted-foreground">Set the schedule in your event’s local time.</p><div className="mt-5 grid gap-5 md:grid-cols-2">
 
           <FormField control={form.control} name="startDate" render={({ field }) => (
             <FormItem><FormLabel>Start date and time</FormLabel><FormControl>
@@ -146,8 +149,11 @@ export function EventForm({ event, onSubmit, onCancel, isLoading }: EventFormPro
           <FormField control={form.control} name="timeZone" render={({ field }) => (
             <FormItem className="md:col-span-2"><FormLabel>Event timezone</FormLabel><FormControl>
               <Input placeholder="Asia/Kolkata" {...field} />
-            </FormControl><p className="text-xs text-muted-foreground">Use the venue&apos;s IANA timezone. Event times are shown in this timezone to every attendee.</p><FormMessage /></FormItem>
+            </FormControl><p className="text-sm text-muted-foreground">Use the venue&apos;s IANA timezone. Every attendee sees times in this timezone.</p><FormMessage /></FormItem>
           )} />
+        </div></section>
+
+        <section className="rounded-2xl bg-background p-5 sm:p-6"><h3 className="text-lg font-semibold">Publishing</h3><p className="mt-1 text-sm text-muted-foreground">Choose who can see this event and when it goes live.</p><div className="mt-5 grid gap-5 md:grid-cols-2">
 
           <FormField
             control={form.control}
@@ -193,7 +199,7 @@ export function EventForm({ event, onSubmit, onCancel, isLoading }: EventFormPro
             control={form.control}
             name="isPublic"
             render={({ field }) => (
-              <FormItem className="flex flex-row items-center justify-between rounded-lg p-4 md:col-span-2">
+              <FormItem className="flex flex-row items-center justify-between rounded-2xl bg-card p-5 md:col-span-2">
                 <div className="space-y-0.5">
                   <FormLabel className="text-base">
                     Public Event
@@ -211,7 +217,7 @@ export function EventForm({ event, onSubmit, onCancel, isLoading }: EventFormPro
               </FormItem>
             )}
           />
-        </div>
+        </div></section>
 
         <div className="flex justify-end space-x-4">
           <Button type="button" variant="outline" onClick={onCancel}>

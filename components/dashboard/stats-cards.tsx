@@ -43,23 +43,23 @@ export function StatsCards({ stats }: StatsCardsProps) {
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-      {cards.map((card) => {
+      {cards.map((card, index) => {
         const Icon = card.icon;
         return (
-          <Card key={card.title} className="transition-shadow hover:shadow-md">
+          <Card key={card.title} className={index === 0 ? "bg-[#103d32] text-white shadow-[0_18px_42px_rgba(9,45,36,0.14)]" : "transition-transform hover:-translate-y-1"}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+              <CardTitle className={index === 0 ? "text-sm font-semibold text-white/75" : "text-sm font-semibold text-muted-foreground"}>
                 {card.title}
               </CardTitle>
-              <span className="rounded-lg bg-muted p-2 text-muted-foreground">
-                <Icon className="h-4 w-4" />
+              <span className={index === 0 ? "rounded-xl bg-white/10 p-3 text-[#dcebb9]" : "rounded-xl bg-accent p-3 text-primary"}>
+                <Icon className="h-5 w-5" />
               </span>
             </CardHeader>
             <CardContent>
-              <div className="text-3xl font-semibold tracking-tight text-foreground">
+              <div className={index === 0 ? "text-4xl font-semibold tracking-[-0.05em] text-white" : "text-4xl font-semibold tracking-[-0.05em] text-foreground"}>
                 {card.value}
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className={index === 0 ? "mt-2 text-sm text-white/65" : "mt-2 text-sm text-muted-foreground"}>
                 {card.description}
               </p>
             </CardContent>

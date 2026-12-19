@@ -299,7 +299,7 @@ if (authLoading || !isAuthenticated || !user) {
 
                   <div className="grid gap-4 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
                     <div className="flex min-w-0 items-start gap-3">
-                      <Calendar className="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-300 mt-0.5" />
+                      <Calendar className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                       <div>
                         <h4 className="font-medium text-foreground">Date & Time</h4>
                         <p className="text-muted-foreground">{formatEventTime(event.startDate, event.timeZone || 'UTC')}</p>
@@ -309,7 +309,7 @@ if (authLoading || !isAuthenticated || !user) {
 
                     {event.location && (
                       <div className="flex min-w-0 items-start gap-3">
-                        <MapPin className="h-5 w-5 shrink-0 text-red-700 dark:text-red-300 mt-0.5" />
+                        <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                         <div>
                           <h4 className="font-medium text-foreground">Location</h4>
                           <p className="[overflow-wrap:anywhere] text-muted-foreground">{event.location}</p>
@@ -318,7 +318,7 @@ if (authLoading || !isAuthenticated || !user) {
                     )}
 
                     <div className="flex min-w-0 items-start gap-3">
-                      <Users className="h-5 w-5 shrink-0 text-green-700 dark:text-green-300 mt-0.5" />
+                      <Users className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                       <div>
                         <h4 className="font-medium text-foreground">Capacity</h4>
                         <p className="text-muted-foreground">

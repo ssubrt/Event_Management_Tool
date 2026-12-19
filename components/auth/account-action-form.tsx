@@ -38,8 +38,8 @@ export function AccountActionForm({ token = "" }: { token?: string }) {
   }
 
   return (
-    <main className="grid min-h-[calc(100dvh-4rem)] place-items-center px-4 py-10">
-      <Card className="w-full max-w-md">
+    <div>
+      <Card className="w-full max-w-md shadow-none">
         <CardHeader><CardTitle>Accept your invitation</CardTitle></CardHeader>
         <CardContent>
           <form onSubmit={submit} className="space-y-5">
@@ -59,6 +59,6 @@ export function AccountActionForm({ token = "" }: { token?: string }) {
           </form>
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 }

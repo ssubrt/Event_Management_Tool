@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -35,17 +35,10 @@ interface RSVPFormProps {
 }
 
 export function RSVPForm({ eventId, eventTitle }: RSVPFormProps) {
-  const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (!success) return;
-
-    const timer = window.setTimeout(() => router.replace("/events"), 3_000);
-    return () => window.clearTimeout(timer);
-  }, [router, success]);
 
   const form = useForm<RSVPFormData>({
     resolver: zodResolver(rsvpSchema),
@@ -86,23 +79,23 @@ export function RSVPForm({ eventId, eventTitle }: RSVPFormProps) {
 
   if (success) {
     return (
-      <Card className="min-w-0 rounded-2xl bg-teal-50 dark:bg-card">
+      <Card className="min-w-0 bg-accent dark:bg-card">
         <CardContent className="px-6 py-8 sm:px-8">
           <div className="space-y-4 text-center" role="status">
-            <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-white text-teal-700 dark:bg-teal-950 dark:text-teal-300">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-card text-primary">
               <CheckCircle aria-hidden="true" className="h-7 w-7" />
             </span>
             <div>
-              <h3 className="text-lg font-semibold text-teal-950 dark:text-teal-100">
+              <h3 className="text-xl font-semibold text-accent-foreground">
                 RSVP request received
               </h3>
-              <p className="text-teal-800 dark:text-teal-200">
+              <p className="mt-2 text-accent-foreground">
                 Your request to attend <strong className="[overflow-wrap:anywhere]">{eventTitle}</strong> is pending organizer approval.
               </p>
-              <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+              <p className="mt-2 text-sm text-accent-foreground/75">
                 Contact the event organizer if you need an update.
               </p>
-              <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">Returning to Events in 3 seconds.</p>
+              <Button className="mt-6" asChild><Link href="/public-events">Explore more events</Link></Button>
             </div>
           </div>
         </CardContent>
@@ -111,7 +104,7 @@ export function RSVPForm({ eventId, eventTitle }: RSVPFormProps) {
   }
 
   return (
-    <Card id="rsvp" className="min-w-0 scroll-mt-20 rounded-2xl dark:bg-card">
+    <Card id="rsvp" className="min-w-0 scroll-mt-20 dark:bg-card">
       <CardHeader className="px-5 sm:px-8 sm:pt-7">
         <CardTitle>Reserve your spot</CardTitle>
         <CardDescription>Submit your RSVP request. The organizer will review it.</CardDescription>

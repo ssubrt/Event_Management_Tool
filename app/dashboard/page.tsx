@@ -83,11 +83,11 @@ function DashboardContent() {
       <div className="workspace-main">
         <div className="space-y-8">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="workspace-eyebrow">Overview</p>
               <h1 className="workspace-title">Good to see you, {user.name || "there"}.</h1>
-              <p className="workspace-subtitle">A clear view of your events and registrations.</p>
+              <p className="workspace-subtitle">The people, plans, and progress behind your next great event.</p>
             </div>
             <div className="mt-4 sm:mt-0">
               <Button asChild>
@@ -135,7 +135,7 @@ function DashboardContent() {
                       {stats.recentEvents.map((event) => (
                         <div
                           key={event.id}
-                          className="flex items-center justify-between p-4 rounded-lg hover:shadow-sm transition-shadow"
+                          className="flex items-center justify-between gap-4 rounded-2xl bg-background p-5 transition-colors hover:bg-accent/50"
                         >
                           <div>
                             <h4 className="font-medium text-foreground">
@@ -152,9 +152,10 @@ function DashboardContent() {
                       ))}
                     </div>
                   ) : (
-                    <div className="text-center py-8">
-                      <p className="text-muted-foreground mb-4">
-                        No events created yet. Start by creating your first event!
+                    <div className="rounded-2xl bg-background px-5 py-12 text-center">
+                      <h3 className="text-xl font-semibold">Your calendar is ready</h3>
+                      <p className="mx-auto mb-6 mt-2 max-w-sm text-muted-foreground">
+                        Create an event and you will see it here alongside your attendance updates.
                       </p>
                       <Button asChild>
                         <Link href="/events/create">
@@ -171,7 +172,7 @@ function DashboardContent() {
             <div className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Quick Actions</CardTitle>
+                  <CardTitle>Keep moving</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <Button className="w-full justify-start" asChild>
@@ -191,7 +192,7 @@ function DashboardContent() {
 
               <Card>
                 <CardHeader>
-                  <CardTitle>Account Info</CardTitle>
+                  <CardTitle>Your access</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-2 text-sm">

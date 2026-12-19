@@ -69,18 +69,18 @@ export function Navbar() {
   };
 
   return (
-    <nav aria-label="Main navigation" className="bg-card sticky top-0 z-50 shadow-sm">
+    <nav aria-label="Main navigation" className="sticky top-0 z-50 bg-card/95 shadow-[0_5px_28px_rgba(9,45,36,0.045)] backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex min-h-16 items-stretch justify-between gap-2">
+        <div className="flex min-h-[4.5rem] items-stretch justify-between gap-2">
           <div className="flex">
             <div className="flex-shrink-0 flex items-center">
               <Link href="/" className="inline-flex items-center gap-1.5 text-base sm:gap-2.5 sm:text-lg font-semibold tracking-tight text-foreground">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">E</span> EventEase
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#103d32] text-sm font-bold text-white">E</span> EventEase
               </Link>
             </div>
 
             {isAuthenticated && user && (
-              <div className="hidden lg:ml-6 lg:flex lg:gap-4 xl:gap-8">
+              <div className="hidden lg:ml-8 lg:flex lg:gap-1">
                 {navItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
@@ -90,7 +90,7 @@ export function Navbar() {
                       key={item.href}
                       href={item.href}
                       className={cn(
-                        "my-2 inline-flex items-center rounded-lg px-3 text-sm font-medium transition-colors hover:text-primary",
+                        "my-3 inline-flex items-center rounded-xl px-4 text-sm font-semibold transition-colors hover:bg-muted hover:text-primary",
                         isActive
                           ? "bg-accent text-accent-foreground"
                           : "text-muted-foreground"
@@ -122,7 +122,7 @@ export function Navbar() {
             {isAuthenticated && user ? (
               <>
                 <div className="hidden lg:flex lg:items-center lg:gap-3">
-                    <Badge variant="secondary" className="capitalize bg-background text-muted-foreground font-medium">
+                    <Badge variant="secondary" className="rounded-full bg-accent px-3 py-1.5 font-semibold capitalize text-accent-foreground">
                     {user.role.toLowerCase().replace("_", " ")}
                   </Badge>
 

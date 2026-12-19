@@ -1,0 +1,33 @@
+@media (prefers-reduced-motion: no-preference) {
+  .calendar {
+    animation: calendar-hop 2.2s ease-in-out 2;
+  }
+
+  .confetti {
+    animation: confetti-hop 2.2s ease-in-out var(--confetti-delay, 0ms) 2;
+  }
+}
+
+@keyframes calendar-hop {
+  0%, 50%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  22% {
+    transform: translateY(-8px) rotate(-8deg);
+  }
+
+  38% {
+    transform: translateY(1px) rotate(4deg);
+  }
+}
+
+@keyframes confetti-hop {
+  0%, 50%, 100% {
+    translate: 0 0;
+  }
+
+  24% {
+    translate: 0 -6px;
+  }
+}
