@@ -52,40 +52,40 @@ export default async function PublicEventPage({ params }: EventPageProps) {
 
   return (
     <main className="workspace-page">
-      <div className="mx-auto max-w-6xl px-4 pb-12 pt-4 sm:px-6 sm:pt-6 lg:px-8">
+      <div className="mx-auto max-w-6xl px-5 pb-20 pt-7 sm:px-8 sm:pt-10">
         <Link
-          href="/events"
-          className="mb-4 inline-flex min-h-11 items-center text-sm font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          href="/public-events"
+          className="mb-6 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
         >
           Browse events
         </Link>
-        <header className="rounded-xl bg-primary px-5 py-7 text-primary-foreground sm:px-10 sm:py-12">
-          <p className="mb-4 flex items-start gap-2 text-sm font-medium text-primary-foreground/80 sm:text-base">
+        <header className="rounded-[2rem] bg-[#103d32] px-6 py-10 text-white sm:px-12 sm:py-16">
+          <p className="mb-6 flex items-start gap-2 text-sm font-medium text-[#dcebb9] sm:text-base">
             <Calendar aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
             <time dateTime={event.startDate.toISOString()}>
               {formatEventTime(event.startDate, event.timeZone)}
             </time>
           </p>
-          <h1 className="max-w-3xl [overflow-wrap:anywhere] text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
+          <h1 className="max-w-3xl [overflow-wrap:anywhere] text-4xl font-semibold leading-[1.08] tracking-[-0.05em] sm:text-6xl">
             {event.title}
           </h1>
-          <p className="mt-4 [overflow-wrap:anywhere] text-primary-foreground/80">
+          <p className="mt-6 [overflow-wrap:anywhere] text-white/75">
             Hosted by {organizer}
           </p>
           {!isEventPast && !isEventFull && (
             <a
               href="#rsvp"
-              className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-teal-200 px-4 text-sm font-semibold text-slate-950 hover:bg-teal-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white lg:hidden"
+              className="mt-7 inline-flex min-h-11 items-center rounded-xl bg-[#dcebb9] px-5 text-sm font-semibold text-[#103d32] hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white lg:hidden"
             >
               Go to RSVP
             </a>
           )}
         </header>
 
-        <div className="mt-4 grid items-start gap-4 sm:mt-6 sm:gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <section
             aria-labelledby="event-details"
-            className="min-w-0 rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900 sm:p-8"
+            className="surface-raised min-w-0 p-6 sm:p-9"
           >
             <h2
               id="event-details"
@@ -94,7 +94,7 @@ export default async function PublicEventPage({ params }: EventPageProps) {
               Event details
             </h2>
             {event.description && (
-              <p className="mt-4 whitespace-pre-wrap [overflow-wrap:anywhere] leading-7 text-slate-600 dark:text-slate-300">
+              <p className="mt-4 whitespace-pre-wrap [overflow-wrap:anywhere] leading-7 text-muted-foreground">
                 {event.description}
               </p>
             )}
@@ -103,13 +103,13 @@ export default async function PublicEventPage({ params }: EventPageProps) {
               <div className="flex gap-4 py-5">
                 <Clock
                   aria-hidden="true"
-                  className="mt-0.5 h-5 w-5 shrink-0 text-teal-700 dark:text-teal-300"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-primary"
                 />
                 <div className="min-w-0">
                   <dt className="font-semibold">Schedule</dt>
-                  <dd className="mt-1 space-y-1 [overflow-wrap:anywhere] text-sm leading-6 text-slate-600 dark:text-slate-300">
+                  <dd className="mt-1 space-y-1 [overflow-wrap:anywhere] text-sm leading-6 text-muted-foreground">
                     <p>
-                      <span className="font-medium text-slate-800 dark:text-primary-foreground/80">
+                      <span className="font-medium text-foreground">
                         Starts{" "}
                       </span>
                       <time dateTime={event.startDate.toISOString()}>
@@ -118,7 +118,7 @@ export default async function PublicEventPage({ params }: EventPageProps) {
                     </p>
                     {event.endDate && (
                       <p>
-                        <span className="font-medium text-slate-800 dark:text-primary-foreground/80">
+                        <span className="font-medium text-foreground">
                           Ends{" "}
                         </span>
                         <time dateTime={event.endDate.toISOString()}>
@@ -135,11 +135,11 @@ export default async function PublicEventPage({ params }: EventPageProps) {
                 <div className="flex gap-4 py-5">
                   <MapPin
                     aria-hidden="true"
-                    className="mt-0.5 h-5 w-5 shrink-0 text-teal-700 dark:text-teal-300"
+                    className="mt-0.5 h-5 w-5 shrink-0 text-primary"
                   />
                   <div className="min-w-0">
                     <dt className="font-semibold">Location</dt>
-                    <dd className="mt-1 [overflow-wrap:anywhere] text-sm leading-6 text-slate-600 dark:text-slate-300">
+                    <dd className="mt-1 [overflow-wrap:anywhere] text-sm leading-6 text-muted-foreground">
                       {event.location}
                     </dd>
                   </div>
@@ -149,11 +149,11 @@ export default async function PublicEventPage({ params }: EventPageProps) {
               <div className="flex gap-4 pt-5">
                 <Users
                   aria-hidden="true"
-                  className="mt-0.5 h-5 w-5 shrink-0 text-teal-700 dark:text-teal-300"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-primary"
                 />
                 <div>
                   <dt className="font-semibold">Attendance</dt>
-                  <dd className="mt-1 text-sm leading-6 text-slate-600 dark:text-slate-300">
+                  <dd className="mt-1 text-sm leading-6 text-muted-foreground">
                     {event._count.rsvps}
                     {event.maxAttendees ? ` of ${event.maxAttendees}` : ""}{" "}
                     registered
@@ -168,7 +168,7 @@ export default async function PublicEventPage({ params }: EventPageProps) {
           ) : (
             <section
               aria-labelledby="registration-closed"
-              className="min-w-0 rounded-2xl bg-white p-5 shadow-sm dark:bg-slate-900 sm:p-8"
+              className="surface-raised min-w-0 p-6 sm:p-9"
             >
               <h2
                 id="registration-closed"
@@ -176,7 +176,7 @@ export default async function PublicEventPage({ params }: EventPageProps) {
               >
                 Registration closed
               </h2>
-              <p className="mt-3 leading-7 text-slate-600 dark:text-slate-300">
+              <p className="mt-3 leading-7 text-muted-foreground">
                 {isEventPast
                   ? "This event has already taken place."
                   : "This event has reached capacity."}

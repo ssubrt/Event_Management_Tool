@@ -168,11 +168,11 @@ function UsersContent() {
     <div className="workspace-page">
 
       <main className="workspace-main max-w-5xl">
-        <p className="workspace-eyebrow">Administration</p>
-        <h1 className="workspace-title">User roles</h1>
-        <p className="workspace-subtitle mb-7">
-          Confirm the person’s identity before assigning Staff or Admin access.
-        </p>
+        <header className="mb-8 rounded-3xl bg-[#103d32] px-6 py-9 text-white sm:px-10 sm:py-12">
+          <span className="inline-flex rounded-full bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.16em] text-[#dcebb9]">Administration</span>
+          <h1 className="mt-6 text-4xl font-semibold tracking-[-0.05em] sm:text-5xl">People and permissions</h1>
+          <p className="mt-4 max-w-xl text-base leading-7 text-white/70">Give each person the access their work requires. Role changes take effect on their next request.</p>
+        </header>
         {/* <Card className="mb-7">
           <CardHeader>
             <CardTitle className="text-lg">Invite a team member</CardTitle>
@@ -231,7 +231,7 @@ function UsersContent() {
           </CardContent>
         </Card> */}
         <Input
-          className="mb-5 max-w-sm bg-card"
+          className="mb-6 max-w-sm bg-card shadow-[0_5px_20px_rgba(9,45,36,0.04)]"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           placeholder="Search name or email"
@@ -239,16 +239,16 @@ function UsersContent() {
         />
         <Card>
           <CardHeader>
-            <CardTitle>Accounts</CardTitle>
+            <CardTitle>Team accounts</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {users.map((account) => (
               <div
                 key={account.id}
-                className="flex flex-col gap-3 rounded-lg bg-muted/60 p-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 rounded-2xl bg-background p-5 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div>
-                  <div className="font-medium">
+                  <div className="font-semibold">
                     {account.name || account.email}
                   </div>
                   <div className="text-sm text-muted-foreground">
@@ -304,7 +304,7 @@ function UsersContent() {
         )}
         <Card className="mt-8">
           <CardHeader>
-            <CardTitle className="text-lg">Recent role changes</CardTitle>
+            <CardTitle className="text-lg">Access history</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {audit.length === 0 ? (

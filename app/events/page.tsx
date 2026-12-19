@@ -186,9 +186,9 @@ function EventsContent() {
       <div className="workspace-main">
         <div className="space-y-8">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="workspace-eyebrow">Event workspace</p>
+              <p className="workspace-eyebrow">Your workspace</p>
               <h1 className="workspace-title">{user.role === UserRole.EVENT_OWNER ? "My events" : "All events"}</h1>
               <p className="workspace-subtitle">
                 {user.role === UserRole.EVENT_OWNER ? "Create and manage your events" : "Manage events across the platform"}
@@ -201,14 +201,14 @@ function EventsContent() {
           </div>
 
           {/* Filters */}
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex flex-col gap-3 rounded-3xl bg-card p-4 shadow-[0_12px_40px_rgba(9,45,36,0.045)] sm:flex-row sm:p-5">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-4 top-4 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search events..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+                className="pl-11"
               />
             </div>
             <Select value={statusFilter} onValueChange={(value) => { setPage(1); setStatusFilter(value); }}>
@@ -254,14 +254,14 @@ function EventsContent() {
               ))}
             </div>
           ) : (
-            <div className="text-center py-12">
+            <div className="surface-raised py-16 text-center">
               <div className="max-w-md mx-auto">
                 <div className="mb-4">
-                  <div className="mx-auto w-12 h-12 bg-muted rounded-full flex items-center justify-center">
-                    <Plus className="h-6 w-6 text-muted-foreground" />
+                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-accent">
+                    <Plus className="h-7 w-7 text-primary" />
                   </div>
                 </div>
-                <h3 className="text-lg font-medium text-foreground mb-2">
+                <h3 className="mb-2 text-2xl font-semibold tracking-tight text-foreground">
                   {searchTerm || statusFilter !== "ALL" ? "No events found" : "No events yet"}
                 </h3>
                 <p className="text-muted-foreground mb-6">
